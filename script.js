@@ -10,10 +10,9 @@ const SUPABASE_URL = "https://xnmvqjbquibqcjryxpge.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_7YtYRhqp0walmpQX22pYCg_kdt45GEf";
 
-const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
+const db = window.supabase?.createClient
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null;
 
 const PHOTO_BUCKET = "profile-photos";
 
@@ -75,16 +74,50 @@ function addListener(id, event, callback) {
 function showDashboard(show) {
     const auth = el("authSection");
     const dashboard = el("dashboard");
+    const welcome = el("welcomeSection");
 
     if (auth) {
-        auth.hidden = show;
-        auth.style.display = show ? "none" : "";
+        auth.hidden = true;
     }
 
     if (dashboard) {
         dashboard.hidden = !show;
         dashboard.style.display = show ? "block" : "none";
     }
+
+    if (welcome) {
+        welcome.hidden = show || !auth?.hidden;
+    }
+}
+
+function showAuth(mode = "register") {
+    const auth = el("authSection");
+    if (!auth) return;
+
+    const isLogin = mode === "login";
+    auth.hidden = false;
+    el("welcomeSection").hidden = true;
+    el("registerPanel").hidden = isLogin;
+    el("loginPanel").hidden = !isLogin;
+    el("authDivider").hidden = true;
+    el("authHeading").textContent = isLogin ? "Welcome back" : "Create your account";
+
+    const toggle = el("toggleAuthMode");
+    if (toggle) {
+        toggle.textContent = isLogin ? "New here? Create an account" : "Already a member? Log in";
+    }
+}
+
+function showView(viewId) {
+    document.querySelectorAll(".app-view").forEach(view => {
+        view.hidden = view.id !== viewId;
+    });
+
+    document.querySelectorAll(".nav-button").forEach(button => {
+        const active = button.dataset.view === viewId;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-current", active ? "page" : "false");
+    });
 }
 
 
@@ -94,6 +127,10 @@ function showDashboard(show) {
 
 async function registerUser(event) {
     event.preventDefault();
+
+    if (!db) {
+        return setMessage("Sign-up is unavailable because the Supabase client could not load. Check your connection and try again.", "error");
+    }
 
     const name = el("registerName")?.value.trim();
     const dob = el("registerDob")?.value;
@@ -181,6 +218,10 @@ async function registerUser(event) {
 async function loginUser(event) {
     event.preventDefault();
 
+    if (!db) {
+        return setMessage("Login is unavailable because the Supabase client could not load. Check your connection and try again.", "error");
+    }
+
     const email = el("loginEmail")?.value.trim();
     const password = el("loginPassword")?.value;
 
@@ -267,7 +308,13 @@ async function loadDashboard() {
             el("profileEmail").textContent = currentUser.email || "";
         }
 
+        if (el("welcomeName")) {
+            el("welcomeName").textContent =
+                currentProfile.display_name || "there";
+        }
+
         loadProfileForm();
+        showView("discoverView");
 
         await loadMembers();
         await loadConnections();
@@ -326,6 +373,15 @@ function loadProfileForm() {
 
         if (el("profilePhotoPlaceholder")) {
             el("profilePhotoPlaceholder").style.display = "none";
+        }
+    } else {
+        if (el("profilePhotoPreview")) {
+            el("profilePhotoPreview").removeAttribute("src");
+            el("profilePhotoPreview").style.display = "none";
+        }
+
+        if (el("profilePhotoPlaceholder")) {
+            el("profilePhotoPlaceholder").style.display = "grid";
         }
     }
 }
@@ -695,6 +751,7 @@ async function openConversation(member) {
     if (!currentUser || !member?.id) return;
 
     activeChatUser = member;
+    showView("messagesView");
 
     if (el("chatWindow")) {
         el("chatWindow").style.display = "block";
@@ -815,6 +872,9 @@ function getUserLocation() {
 function setGpsStatus(message) {
     if (el("gpsStatus")) {
         el("gpsStatus").textContent = message;
+    }
+    if (el("settingsGpsStatus")) {
+        el("settingsGpsStatus").textContent = message;
     }
 }
 
@@ -995,6 +1055,17 @@ function setupApp() {
     addListener("registerForm", "submit", registerUser);
     addListener("loginForm", "submit", loginUser);
     addListener("logoutButton", "click", logoutUser);
+    addListener("welcomeSignup", "click", () => showAuth("register"));
+    addListener("welcomeLogin", "click", () => showAuth("login"));
+    addListener("backToWelcome", "click", () => {
+        el("authSection").hidden = true;
+        el("welcomeSection").hidden = false;
+        setMessage("Welcome to Drinks & Connections!");
+    });
+
+    document.querySelectorAll(".nav-button").forEach(button => {
+        button.addEventListener("click", () => showView(button.dataset.view));
+    });
 
     addListener("profileForm", "submit", saveProfile);
     addListener("uploadPhotoButton", "click", uploadProfilePhoto);
@@ -1004,7 +1075,9 @@ function setupApp() {
     addListener("genderFilter", "change", searchMembers);
 
     addListener("findNearbyButton", "click", findNearbyMembers);
-    addListener("disableLocationButton", "click", disableLocationSharing);
+    document.querySelectorAll("#disableLocationButton, #disableLocationSettingsButton").forEach(button => {
+        button.addEventListener("click", disableLocationSharing);
+    });
 
     addListener("messageForm", "submit", sendMessage);
     addListener("refreshChat", "click", loadMessages);
@@ -1018,6 +1091,11 @@ function setupApp() {
     });
 
     // Listen for sign-in and sign-out events.
+    if (!db) {
+        setMessage("The sign-in service could not load. Check your connection and refresh the page.", "error");
+        return;
+    }
+
     db.auth.onAuthStateChange((event, session) => {
         if (event === "SIGNED_OUT") {
             currentUser = null;
@@ -1045,6 +1123,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     setupApp();
 
     showDashboard(false);
+    if (!db) {
+        setMessage("The sign-in service could not load. Check your connection and refresh the page.", "error");
+        return;
+    }
+
     setMessage("Checking your account...");
 
     try {

@@ -1,0 +1,177 @@
+/* App navigation, welcome screen and responsive polish. */
+
+:root {
+  --accent: #e879a2;
+  --accent-deep: #a63e68;
+  --surface: #1a1a22;
+  --surface-raised: #22222d;
+  --line: #383844;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% -18%, #652c473d, transparent 55%),
+    #101014;
+}
+
+.app-shell {
+  max-width: 760px;
+  padding-top: 40px;
+}
+
+.brand {
+  margin-bottom: 22px;
+}
+
+.brand h1 {
+  letter-spacing: -.045em;
+}
+
+.brand p {
+  margin-top: 8px;
+}
+
+.panel {
+  border-color: var(--line);
+  box-shadow: 0 14px 35px #00000018;
+}
+
+.welcome-panel {
+  padding: clamp(24px, 6vw, 48px);
+  background: linear-gradient(145deg, #29202b, #1a1a22 72%);
+}
+
+.welcome-panel h2 {
+  max-width: 540px;
+  margin-bottom: 10px;
+  font-size: clamp(2rem, 7vw, 3.2rem);
+  line-height: 1.08;
+  letter-spacing: -.04em;
+}
+
+.welcome-panel > p:not(.eyebrow) {
+  max-width: 520px;
+  line-height: 1.65;
+}
+
+.eyebrow {
+  color: #f0a6c0;
+  font-size: .73rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.welcome-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.welcome-features span {
+  padding: 8px 11px;
+  border: 1px solid #ffffff1c;
+  border-radius: 99px;
+  color: #d3d0d9;
+  font-size: .86rem;
+}
+
+button {
+  transition: filter .15s ease, transform .15s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+.secondary-button,
+.text-button {
+  border: 1px solid #5b4752;
+  background: #2b2630;
+}
+
+.text-button {
+  padding: 9px 12px;
+  font-size: .88rem;
+}
+
+.auth-heading {
+  margin-bottom: 18px;
+}
+
+.app-nav {
+  position: sticky;
+  z-index: 2;
+  top: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #17171eeF;
+  backdrop-filter: blur(14px);
+}
+
+.nav-button {
+  padding: 10px 12px;
+  background: transparent;
+  color: #b7b7c2;
+}
+
+.nav-button.active {
+  background: #71334e;
+  color: #fff;
+}
+
+.app-view {
+  padding-top: 2px;
+}
+
+.dashboard-header {
+  background: linear-gradient(130deg, #29202b, var(--surface) 72%);
+}
+
+.gps-panel {
+  background: linear-gradient(145deg, #261622, #171720);
+}
+
+#chatWindow {
+  border: 1px solid var(--line);
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible {
+  outline: 2px solid #f0a6c0;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .app-shell {
+    padding-top: 22px;
+    padding-bottom: 32px;
+  }
+
+  .brand {
+    margin-bottom: 16px;
+  }
+
+  .app-nav {
+    top: 4px;
+  }
+
+  .nav-button {
+    padding: 11px 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
