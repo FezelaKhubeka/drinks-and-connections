@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101014">
   <meta name="description" content="Drinks & Connections — meet people and make meaningful connections.">
+  <link rel="icon" href="data:,">
 
   <title>Drinks &amp; Connections</title>
 
@@ -294,11 +295,28 @@
 
   <p id="message" role="status" aria-live="polite"></p>
 
-  <!-- AUTHENTICATION -->
-  <section id="authSection" class="panel">
+  <section id="welcomeSection" class="panel welcome-panel">
+    <p class="eyebrow">GOOD COMPANY STARTS HERE</p>
+    <h2>Make room for a real connection.</h2>
+    <p class="muted">Meet people nearby, find your kind of conversation, and take things at your own pace.</p>
+    <div class="section-actions">
+      <button id="welcomeSignup" type="button">Create your account</button>
+      <button id="welcomeLogin" class="secondary-button" type="button">Log in</button>
+    </div>
+    <div class="welcome-features">
+      <span>📍 Nearby discovery</span><span>💬 Private conversations</span><span>🔒 Location stays opt-in</span>
+    </div>
+  </section>
 
-    <section>
-      <h2>Create your account</h2>
+  <!-- AUTHENTICATION -->
+  <section id="authSection" class="panel" hidden>
+    <div class="section-actions auth-heading">
+      <h2 id="authHeading">Create your account</h2>
+      <button id="backToWelcome" class="text-button" type="button">← Welcome</button>
+    </div>
+
+    <section id="registerPanel">
+      <p class="muted">Join the community. You must be 18 or older.</p>
 
       <form id="registerForm" class="form-grid">
 
@@ -344,10 +362,10 @@
       </form>
     </section>
 
-    <hr>
+    <hr id="authDivider">
 
-    <section>
-      <h2>Welcome back</h2>
+    <section id="loginPanel" hidden>
+      <p class="muted">Pick up where you left off.</p>
 
       <form id="loginForm" class="form-grid">
 
@@ -378,10 +396,10 @@
   <!-- MAIN DASHBOARD -->
   <section id="dashboard" hidden>
 
-    <section class="panel">
+    <section class="panel dashboard-header">
 
       <div class="section-actions">
-        <h2>Your dashboard</h2>
+        <h2>Good to see you, <span id="welcomeName">there</span></h2>
         <button id="logoutButton" type="button">Log out</button>
       </div>
 
@@ -392,87 +410,19 @@
 
     </section>
 
+    <nav class="app-nav" aria-label="Main navigation">
+      <button type="button" class="nav-button active" data-view="discoverView">Discover</button>
+      <button type="button" class="nav-button" data-view="messagesView">Messages</button>
+      <button type="button" class="nav-button" data-view="settingsView">Settings</button>
+    </nav>
 
+    <div id="discoverView" class="app-view">
     <!-- PROFILE -->
-    <section class="panel">
-
-      <h2>👤 Your profile</h2>
-
-      <div class="photo-editor">
-
-        <div>
-          <div id="profilePhotoPlaceholder">Your photo</div>
-
-          <img
-            id="profilePhotoPreview"
-            alt="Your profile photo"
-            style="display:none"
-          >
-        </div>
-
-        <div class="form-grid">
-          <label class="muted" for="profilePhotoInput">
-            Choose your profile photo
-          </label>
-
-          <input
-            id="profilePhotoInput"
-            type="file"
-            accept="image/*"
-          >
-
-          <button id="uploadPhotoButton" type="button">
-            Upload photo
-          </button>
-
-          <p id="photoMessage" role="status"></p>
-        </div>
-
-      </div>
-
-      <form id="profileForm" class="form-grid">
-
-        <label for="displayName">Display name</label>
-        <input
-          id="displayName"
-          type="text"
-          placeholder="Your display name"
-        >
-
-        <label for="gender">Gender</label>
-        <select id="gender">
-          <option value="">Select gender</option>
-          <option value="woman">Woman</option>
-          <option value="man">Man</option>
-          <option value="nonbinary">Non-binary</option>
-          <option value="other">Other</option>
-        </select>
-
-        <label for="city">City</label>
-        <input
-          id="city"
-          type="text"
-          placeholder="Your city"
-        >
-
-        <label for="bio">About yourself</label>
-        <textarea
-          id="bio"
-          rows="4"
-          placeholder="Tell other members a little about yourself..."
-        ></textarea>
-
-        <button type="submit">Save profile</button>
-
-      </form>
-
-    </section>
-
-
     <!-- DISCOVER MEMBERS -->
     <section class="panel">
 
-      <h2>❤️ Discover members</h2>
+      <p class="eyebrow">FIND YOUR PEOPLE</p>
+      <h2>❤️ Discover people</h2>
 
       <form class="form-grid" onsubmit="return false;">
 
@@ -542,8 +492,9 @@
       <div id="nearbyResults" aria-live="polite"></div>
 
     </section>
+    </div>
 
-
+    <div id="messagesView" class="app-view" hidden>
     <!-- CONNECTIONS -->
     <section class="panel">
 
@@ -593,7 +544,47 @@
       </div>
 
     </section>
+    </div>
 
+    <div id="settingsView" class="app-view" hidden>
+    <section class="panel">
+      <p class="eyebrow">MAKE IT YOURS</p>
+      <h2>👤 Your profile</h2>
+
+      <div class="photo-editor">
+        <div>
+          <div id="profilePhotoPlaceholder">Your photo</div>
+          <img id="profilePhotoPreview" alt="Your profile photo" style="display:none">
+        </div>
+        <div class="form-grid">
+          <label class="muted" for="profilePhotoInput">Choose your profile photo</label>
+          <input id="profilePhotoInput" type="file" accept="image/*">
+          <button id="uploadPhotoButton" type="button">Upload photo</button>
+          <p id="photoMessage" role="status"></p>
+        </div>
+      </div>
+
+      <form id="profileForm" class="form-grid">
+        <label for="displayName">Display name</label>
+        <input id="displayName" type="text" placeholder="Your display name" maxlength="60" required>
+        <label for="gender">Gender</label>
+        <select id="gender">
+          <option value="">Select gender</option><option value="woman">Woman</option><option value="man">Man</option><option value="nonbinary">Non-binary</option><option value="other">Other</option>
+        </select>
+        <label for="city">City</label>
+        <input id="city" type="text" placeholder="Your city" maxlength="100">
+        <label for="bio">About yourself</label>
+        <textarea id="bio" rows="4" maxlength="500" placeholder="Tell other members a little about yourself..."></textarea>
+        <button type="submit">Save profile</button>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>📍 Location privacy</h2>
+      <p class="muted">Sharing your location is optional. Turn it off any time to remove your saved coordinates.</p>
+      <button id="disableLocationSettingsButton" class="secondary-button" type="button">Turn off location sharing</button>
+      <p id="settingsGpsStatus" class="muted" role="status"></p>
+    </section>
+    </div>
   </section>
 
 
